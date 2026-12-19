@@ -89,6 +89,14 @@ bash install.sh
 - Release v0.5.9：<https://github.com/T-Auto/dsh-ops/releases/tag/v0.5.9>
 - issue #1272：<https://github.com/T-Auto/dsh-ops/issues/1272>
 
+## 安全
+
+- 本仓库**不需要、不收集、不接收**任何 API key / token / 密码 —— 也请不要在 issue 里贴。
+- 脚本只从官方 Release 下载固定文件，并**强制校验 SHA256** 才继续；不符就中止。
+  先看过脚本再跑；不想跑脚本也可以手动三步。
+- 非官方社区绕路，与 T-Auto/dsh-ops 无隶属关系；MIT。
+  详见 [SECURITY.md](./SECURITY.md)。
+
 ## 许可
 
 MIT（见 [LICENSE](./LICENSE)）。
