@@ -56,9 +56,19 @@ bash install.sh
 
 1. 找 DSH 自带 CLI（`%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd`，或 `-DshCli`）
 2. 下载 `dsh-ops-0.5.9.tgz`（GitHub Release v0.5.9）到 `~/.dsh/dsh-ops-vendor/`
-3. 校验 SHA256：`19c8c13585387edc26cfa45d905d8e173210024ed8b9a8a7f4e1752ccd83e7cb`
+3. 校验 SHA256（**写死在脚本里**）：`19c8c13585387edc26cfa45d905d8e173210024ed8b9a8a7f4e1752ccd83e7cb`；不符 → 删掉坏文件并中止
 4. `dsh plugin --profile desktop add <tgz>`（先卸旧版，如果装过 0.5.8）
 5. 打印 `why dsh-ops`，提醒**重启 DeepSeek Harness**
+
+**参数 / 环境变量**
+
+| PowerShell | bash | 作用 |
+|---|---|---|
+| `-Mirror <前缀>` | `MIRROR=<前缀>` | 下载走镜像（如 `https://gh-proxy.com/`），SHA 校验照做 |
+| `-File <tgz>` | `FILE=<tgz>` | 用已经下好的 tarball，不走网络 |
+| `-DshCli <路径>` | `DSH_CLI=<路径>` | 手动指定 dsh CLI |
+| `-Profile <名>` | `PROFILE=<名>` | 目标 profile（默认 `desktop`） |
+| `-DryRun` | `DRY_RUN=1` | 只下载 + 校验，不安装 |
 
 ## 手动（不用脚本）
 

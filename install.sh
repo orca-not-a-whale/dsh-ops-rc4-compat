@@ -9,6 +9,7 @@ URL="https://github.com/T-Auto/dsh-ops/releases/download/v${VERSION}/dsh-ops-${V
 PROFILE="${PROFILE:-desktop}"
 MIRROR="${MIRROR:-}"
 DSH_CLI="${DSH_CLI:-}"
+FILE="${FILE:-}"
 
 if [ -z "$DSH_CLI" ]; then
   DSH_CLI="$(command -v dsh || true)"
@@ -24,13 +25,16 @@ VENDOR="$HOME/.dsh/dsh-ops-vendor"
 mkdir -p "$VENDOR"
 TGZ="$VENDOR/dsh-ops-${VERSION}.tgz"
 
-if [ -f "$TGZ" ]; then
+if [ -n "$FILE" ]; then
+  cp -f "$FILE" "$TGZ"
+  echo "使用本地文件: $FILE"
+elif [ -f "$TGZ" ]; then
   echo "已有缓存: $TGZ"
 else
   DL="$URL"
   if [ -n "$MIRROR" ]; then DL="${MIRROR%/}/$URL"; fi
   echo "下载: $DL"
-  curl -fL --retry 3 --retry-delay 2 --max-time 600 -o "$TGZ" "$DL"
+  curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 600 -o "$TGZ" "$DL"
 fi
 
 if command -v sha256sum >/dev/null 2>&1; then
@@ -39,7 +43,8 @@ else
   H="$(shasum -a 256 "$TGZ" | awk '{print $1}')"
 fi
 if [ "$H" != "$SHA" ]; then
-  echo "SHA256 不匹配！" >&2
+  rm -f "$TGZ"
+  echo "SHA256 不匹配！（坏文件已删，重跑会重新下载）" >&2
   echo "  得到: $H" >&2
   echo "  期望: $SHA" >&2
   exit 1

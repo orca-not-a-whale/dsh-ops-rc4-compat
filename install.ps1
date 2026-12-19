@@ -8,6 +8,8 @@ param(
   [switch]$DryRun
 )
 $ErrorActionPreference = "Stop"
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+$ProgressPreference = "SilentlyContinue"
 
 $Version = "0.5.9"
 $Sha = "19c8c13585387edc26cfa45d905d8e173210024ed8b9a8a7f4e1752ccd83e7cb"
@@ -44,7 +46,7 @@ if ($File) {
 } else {
   $dl = if ($Mirror) { $Mirror.TrimEnd('/') + "/" + $Url } else { $Url }
   Write-Host "下载: $dl"
-  & curl.exe -fL --retry 3 --retry-delay 2 --max-time 600 -o $tgz $dl
+  & curl.exe -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 600 -o $tgz $dl
   if ($LASTEXITCODE -ne 0) {
     throw "下载失败。可以加 -Mirror https://gh-proxy.com/ ，或手动下载后用 -File <tgz路径>"
   }
@@ -53,7 +55,8 @@ if ($File) {
 # 3) SHA256 校验
 $h = (Get-FileHash -LiteralPath $tgz -Algorithm SHA256).Hash.ToLower()
 if ($h -ne $Sha) {
-  throw "SHA256 不匹配！`n  得到: $h`n  期望: $Sha`n（文件删掉重下：$tgz）"
+  Remove-Item -LiteralPath $tgz -Force -ErrorAction SilentlyContinue
+  throw "SHA256 不匹配！`n  得到: $h`n  期望: $Sha`n（坏文件已删，重跑会重新下载）"
 }
 Write-Host "SHA256 ✓ $h"
 
